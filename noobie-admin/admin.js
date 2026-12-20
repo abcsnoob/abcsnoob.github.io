@@ -76,7 +76,7 @@
           <div style="display:flex;align-items:center;gap:10px">
             <span class="material-symbols-outlined" style="font-size:32px;color:var(--primary)">admin_panel_settings</span>
             <div>
-              <h1 style="font-size:1.3rem">/__noobie-admin</h1>
+              <h1 style="font-size:1.3rem">/noobie-admin</h1>
               <p class="meta">${isSetup ? "Thiết lập tài khoản Admin đầu tiên" : "Đăng nhập quản trị viên"}</p>
             </div>
           </div>
@@ -833,7 +833,7 @@
 
   /* ---------- Boot ---------- */
   async function boot() {
-    window.showPageLoader?.("Đang khởi động /__noobie-admin...");
+    window.showPageLoader?.("Đang khởi động /noobie-admin...");
     await loadBaseConfig();
     try {
       const [cfg, user] = await Promise.all([

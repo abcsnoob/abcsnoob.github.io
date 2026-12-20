@@ -246,7 +246,7 @@
             <span class="m3-field-label">Mật khẩu (≥ 6 ký tự)</span>
             <input type="password" class="input" name="password" required minlength="6" autocomplete="new-password">
           </div>
-          <p class="meta" style="margin:0">Người dùng đầu tiên đăng ký trên backend mới sẽ tự động được cấp quyền <strong>admin</strong> để vào <code>/__noobie-admin</code>.</p>
+          <p class="meta" style="margin:0">Người dùng đầu tiên đăng ký trên backend mới sẽ tự động được cấp quyền <strong>admin</strong> để vào <code>/noobie-admin</code>.</p>
           <button type="submit" class="btn btn-primary" style="width:100%">
             <span class="material-symbols-outlined icon-sm">person</span>Tạo tài khoản
           </button>
@@ -299,7 +299,7 @@
         });
         window.showSnackbar?.(
           res.isFirstAdmin
-            ? "Đã tạo tài khoản Admin đầu tiên! Bạn có thể vào /__noobie-admin."
+            ? "Đã tạo tài khoản Admin đầu tiên! Bạn có thể vào /noobie-admin."
             : `Đăng ký thành công! Xin chào, ${res.user.displayName}.`,
           { duration: 4200 }
         );
@@ -376,9 +376,9 @@
 
         <hr class="m3-divider" style="margin:4px 0">
 
-        <a href="/__noobie-admin/" class="btn btn-outline" data-close-sheet>
+        <a href="/noobie-admin/" class="btn btn-outline" data-close-sheet>
           <span class="material-symbols-outlined icon-sm">admin_panel_settings</span>
-          Mở /__noobie-admin
+          Mở /noobie-admin
         </a>
       </div>
     `;
@@ -402,7 +402,7 @@
               </div>
             </div>
             <div class="m3-row" style="margin-top:10px">
-              ${user.role === "admin" ? '<a href="/__noobie-admin/" class="btn btn-tonal" data-close-sheet><span class="material-symbols-outlined icon-sm">dashboard</span>Quản trị</a>' : ""}
+              ${user.role === "admin" ? '<a href="/noobie-admin/" class="btn btn-tonal" data-close-sheet><span class="material-symbols-outlined icon-sm">dashboard</span>Quản trị</a>' : ""}
               <button type="button" class="btn btn-text" id="sheet-logout-btn"><span class="material-symbols-outlined icon-sm">logout</span>Đăng xuất</button>
             </div>`;
           userCard.querySelector("#sheet-logout-btn")?.addEventListener("click", async () => {
@@ -471,7 +471,7 @@
       const user = window.SiteAPI?.getCurrentUser?.();
       const box = menu.querySelector("#fab-menu-items");
       box.innerHTML = `
-        ${user?.role === "admin" ? `<a href="/__noobie-admin/" class="m3-fab-menu-item"><span class="material-symbols-outlined icon-sm">admin_panel_settings</span>/__noobie-admin</a>` : ""}
+        ${user?.role === "admin" ? `<a href="/noobie-admin/" class="m3-fab-menu-item"><span class="material-symbols-outlined icon-sm">admin_panel_settings</span>/noobie-admin</a>` : ""}
         <button type="button" class="m3-fab-menu-item" ${user ? 'data-open-side-sheet="m3-settings-sheet"' : 'data-open-auth="login"'}>
           <span class="material-symbols-outlined icon-sm">${user ? "person" : "login"}</span>${user ? (user.displayName || "Tài khoản") : "Đăng nhập"}
         </button>

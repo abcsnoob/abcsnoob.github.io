@@ -1,4 +1,4 @@
-/* /__noobie-admin — WordPress-inspired Material Design 3 Admin Dashboard */
+/* /noobie-admin — WordPress-inspired Material Design 3 Admin Dashboard */
 
 body {
   background: var(--bg);
@@ -317,15 +317,19 @@ body {
     grid-template-columns: 1fr;
     padding-bottom: 74px;
   }
+
   .adm-sidebar {
     display: none;
   }
+
   .adm-topbar {
     padding: 0 14px;
   }
+
   .adm-content {
     padding: 16px;
   }
+
   .adm-mobile-nav {
     position: fixed;
     left: 0;
@@ -339,6 +343,7 @@ body {
     padding: 6px 4px;
     overflow-x: auto;
   }
+
   .adm-mobile-nav button {
     display: flex;
     flex-direction: column;
@@ -354,6 +359,7 @@ body {
     cursor: pointer;
     white-space: nowrap;
   }
+
   .adm-mobile-nav button.active {
     background: var(--secondary-container);
     color: var(--on-secondary-container);

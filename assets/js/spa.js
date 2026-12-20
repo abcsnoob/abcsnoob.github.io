@@ -29,7 +29,7 @@
       return false;
     }
     if (url.origin !== window.location.origin) return false;
-    if (url.pathname.startsWith("/__noobie-admin")) return false;
+    if (url.pathname.startsWith("/noobie-admin")) return false;
     if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) {
       return false;
     }

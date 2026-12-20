@@ -1,76 +1,86 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Blog cá nhân, Portfolio và chia sẻ kiến thức lập trình.">
-  <title>Abc's Noob</title>
-  <link rel="icon" href="/assets/image/logo.png">
-  <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
-  <link rel="stylesheet" href="/assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Blog cá nhân, Portfolio và chia sẻ kiến thức lập trình.">
+    <title>Abc's Noob</title>
+    <link rel="icon" href="/assets/image/logo.png">
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
+
 <body data-page="Trang chủ">
-  <site-navbar></site-navbar>
-  <main id="main" class="container">
-    <section class="hero">
-      <h1>Xin chào, mình là Abc's Noob 👋</h1>
-      <p>Góc nhỏ cá nhân với Blog, Portfolio, Custom Page, đăng nhập, reaction, bình luận và trang quản trị <code>/__noobie-admin</code>.</p>
-      <div class="btn-group">
-        <a href="#" class="btn btn-primary" data-open-auth="login"><span class="material-symbols-outlined icon-sm" aria-hidden="true">login</span>Đăng nhập</a>
-        <a href="/blog.html" class="btn btn-tonal"><span class="material-symbols-outlined icon-sm" aria-hidden="true">article</span>Đọc Blog</a>
-        <a href="/projects.html" class="btn btn-tonal"><span class="material-symbols-outlined icon-sm" aria-hidden="true">folder_open</span>Xem Dự án</a>
-        <a href="/about.html" class="btn btn-outline"><span class="material-symbols-outlined icon-sm" aria-hidden="true">person</span>Về mình</a>
-      </div>
-    </section>
+    <site-navbar></site-navbar>
+    <main id="main" class="container">
+        <section class="hero">
+            <h1>Xin chào, mình là Abc's Noob 👋</h1>
+            <p>Góc nhỏ cá nhân với Blog, Portfolio, Custom Page, đăng nhập, reaction, bình luận và trang quản trị
+                <code>/noobie-admin</code>.</p>
+            <div class="btn-group">
+                <a href="#" class="btn btn-primary" data-open-auth="login"><span
+                        class="material-symbols-outlined icon-sm" aria-hidden="true">login</span>Đăng nhập</a>
+                <a href="/blog.html" class="btn btn-tonal"><span class="material-symbols-outlined icon-sm"
+                        aria-hidden="true">article</span>Đọc Blog</a>
+                <a href="/projects.html" class="btn btn-tonal"><span class="material-symbols-outlined icon-sm"
+                        aria-hidden="true">folder_open</span>Xem Dự án</a>
+                <a href="/about.html" class="btn btn-outline"><span class="material-symbols-outlined icon-sm"
+                        aria-hidden="true">person</span>Về mình</a>
+            </div>
+        </section>
 
-    <section>
-      <div class="section-header">
-        <h2>Bài viết mới nhất</h2>
-        <a href="/blog.html" class="icon-link">Xem tất cả<span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span></a>
-      </div>
-      <div class="grid" id="latest-posts" aria-live="polite"></div>
-    </section>
+        <section>
+            <div class="section-header">
+                <h2>Bài viết mới nhất</h2>
+                <a href="/blog.html" class="icon-link">Xem tất cả<span class="material-symbols-outlined icon-sm"
+                        aria-hidden="true">arrow_forward</span></a>
+            </div>
+            <div class="grid" id="latest-posts" aria-live="polite"></div>
+        </section>
 
-    <section>
-      <div class="section-header">
-        <h2>Dự án nổi bật</h2>
-        <a href="/projects.html" class="icon-link">Xem tất cả<span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span></a>
-      </div>
-      <div class="grid" id="featured-projects" aria-live="polite"></div>
-    </section>
-  </main>
+        <section>
+            <div class="section-header">
+                <h2>Dự án nổi bật</h2>
+                <a href="/projects.html" class="icon-link">Xem tất cả<span class="material-symbols-outlined icon-sm"
+                        aria-hidden="true">arrow_forward</span></a>
+            </div>
+            <div class="grid" id="featured-projects" aria-live="polite"></div>
+        </section>
+    </main>
 
-  <site-footer></site-footer>
-  <script src="/assets/js/utils.js"></script>
-  <script src="/assets/components/navbar.js"></script>
-  <script src="/assets/components/footer.js"></script>
-  <script src="/assets/js/titleupdater.js"></script>
-  <script>
-    (() => {
-      const U = window.SiteUtils;
-      const postsBox = document.getElementById("latest-posts");
-      const projectsBox = document.getElementById("featured-projects");
-      const spinner = () => window.m3SpinnerHtml?.("Đang tải dữ liệu từ backend...") || U.skeletonCards(3);
-      postsBox.innerHTML = spinner();
-      projectsBox.innerHTML = spinner();
+    <site-footer></site-footer>
+    <script src="/assets/js/utils.js"></script>
+    <script src="/assets/components/navbar.js"></script>
+    <script src="/assets/components/footer.js"></script>
+    <script src="/assets/js/titleupdater.js"></script>
+    <script>
+        (() => {
+            const U = window.SiteUtils;
+            const postsBox = document.getElementById("latest-posts");
+            const projectsBox = document.getElementById("featured-projects");
+            const spinner = () => window.m3SpinnerHtml?.("Đang tải dữ liệu từ backend...") || U.skeletonCards(3);
+            postsBox.innerHTML = spinner();
+            projectsBox.innerHTML = spinner();
 
-      U.loadPosts()
-        .then((posts) => {
-          postsBox.innerHTML = posts.length
-            ? posts.slice(0, 3).map(U.postCardHtml).join("")
-            : U.stateHtml("empty", "Chưa có bài viết nào.");
-        })
-        .catch((err) => { postsBox.innerHTML = U.backendErrorHtml(err); });
+            U.loadPosts()
+                .then((posts) => {
+                    postsBox.innerHTML = posts.length
+                        ? posts.slice(0, 3).map(U.postCardHtml).join("")
+                        : U.stateHtml("empty", "Chưa có bài viết nào.");
+                })
+                .catch((err) => { postsBox.innerHTML = U.backendErrorHtml(err); });
 
-      U.loadProjects()
-        .then((projects) => {
-          const featured = projects.filter((p) => p.featured !== false).slice(0, 3);
-          projectsBox.innerHTML = featured.length
-            ? featured.map(U.projectCardHtml).join("")
-            : U.stateHtml("empty", "Chưa có dự án nào.");
-        })
-        .catch((err) => { projectsBox.innerHTML = U.backendErrorHtml(err); });
-    })();
-  </script>
+            U.loadProjects()
+                .then((projects) => {
+                    const featured = projects.filter((p) => p.featured !== false).slice(0, 3);
+                    projectsBox.innerHTML = featured.length
+                        ? featured.map(U.projectCardHtml).join("")
+                        : U.stateHtml("empty", "Chưa có dự án nào.");
+                })
+                .catch((err) => { projectsBox.innerHTML = U.backendErrorHtml(err); });
+        })();
+    </script>
 </body>
+
 </html>

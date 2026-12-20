@@ -38,7 +38,7 @@ Quan trọng:
 
 - Frontend **không có bước build**. Thư mục chứa `index.html` chính là thư mục publish.
 - Khi `backend.baseUrl` được cấu hình, frontend đọc dữ liệu từ backend. Dữ liệu mẫu trong `assets/context/` chỉ là **nguồn ban đầu**, và **AutoMigrate** sẽ chuyển chúng lên D1 (xem [mục 7](#7-đăng-nhập-admin-lần-đầu--automigrate)).
-- Trang quản trị nằm ở `/__noobie-admin` và chỉ dùng được khi có backend.
+- Trang quản trị nằm ở `/noobie-admin` và chỉ dùng được khi có backend.
 
 ## 2. Chuẩn bị
 
@@ -91,7 +91,7 @@ Truy cập địa chỉ `serve` in ra (thường là `http://localhost:3000`). `
 
 ### 3.3. Thử trang quản trị
 
-1. Vào `http://localhost:3000/__noobie-admin/`
+1. Vào `http://localhost:3000/noobie-admin/`
 2. Tạo tài khoản admin đầu tiên (xem [mục 7](#7-đăng-nhập-admin-lần-đầu--automigrate)).
 
 ## 4. Deploy backend (Cloudflare Workers + D1)
@@ -215,8 +215,8 @@ Cloudflare Pages đọc file `_redirects` trong dự án, nên các URL đẹp h
 
 ```
 /p/:slug            /page.html?slug=:slug        200
-/__noobie-admin     /__noobie-admin/index.html   200
-/__noobie-admin/    /__noobie-admin/index.html   200
+/noobie-admin     /noobie-admin/index.html   200
+/noobie-admin/    /noobie-admin/index.html   200
 ```
 
 ### 6.2. Netlify
@@ -233,7 +233,7 @@ Vercel không đọc `_redirects`. Tạo file `vercel.json` ở thư mục front
 {
   "rewrites": [
     { "source": "/p/:slug", "destination": "/page.html?slug=:slug" },
-    { "source": "/__noobie-admin", "destination": "/__noobie-admin/index.html" }
+    { "source": "/noobie-admin", "destination": "/noobie-admin/index.html" }
   ]
 }
 ```
@@ -245,7 +245,7 @@ Framework preset: **Other**, Build command để trống, Output directory: `.` 
 GitHub Pages **không hỗ trợ rewrite** và không đọc `_redirects`, nên cần lưu ý:
 
 1. Repo → **Settings** → **Pages** → Source: nhánh `main`, thư mục `/ (root)` (hoặc `/docs` nếu bạn đặt frontend ở đó).
-2. Trang admin: truy cập trực tiếp `https://<user>.github.io/<repo>/__noobie-admin/` (có dấu `/` cuối).
+2. Trang admin: truy cập trực tiếp `https://<user>.github.io/<repo>/noobie-admin/` (có dấu `/` cuối).
 3. Custom Page: dùng dạng `https://.../page.html?slug=<slug>` thay cho `/p/<slug>`. Nếu muốn link `/p/<slug>` hoạt động, hãy dùng Cloudflare Pages/Netlify/Vercel thay thế.
 4. Nếu site nằm ở đường dẫn con (`/<repo>/`), các đường dẫn tuyệt đối như `/assets/...` sẽ sai. Giải pháp: dùng **domain riêng** (mục 9) hoặc chọn nền tảng khác.
 5. Không cần `npm run deploy`, `gh-pages` hay bước build: GitHub Pages phục vụ trực tiếp file trong repo.
@@ -269,14 +269,14 @@ Có thể để chính Worker phục vụ cả frontend và API trên một doma
 
 ### 7.1. Tạo admin đầu tiên
 
-1. Mở `https://<frontend>/__noobie-admin/`.
+1. Mở `https://<frontend>/noobie-admin/`.
 2. Khi backend **chưa có người dùng nào**, trang hiển thị form **"Tạo Admin đầu tiên"**. Điền tên hiển thị, username, email, mật khẩu (tối thiểu 6 ký tự).
 3. **Người đăng ký đầu tiên tự động có quyền `admin`.** Hãy tự làm bước này ngay sau khi deploy, đừng để người lạ đăng ký trước bạn.
 4. Những người đăng ký sau chỉ là `user` thường. Bạn có thể cấp quyền ở tab **Thành viên**.
 
 ### 7.2. AutoMigrate là gì?
 
-**AutoMigrate** chuyển nội dung đang nằm ở **frontend** (thư mục `assets/context/`) sang **backend** (D1), để từ đó bạn quản lý hoàn toàn trong `/__noobie-admin`.
+**AutoMigrate** chuyển nội dung đang nằm ở **frontend** (thư mục `assets/context/`) sang **backend** (D1), để từ đó bạn quản lý hoàn toàn trong `/noobie-admin`.
 
 | Nguồn ở frontend | Chuyển thành | Khóa chống trùng |
 |:--|:--|:--|
@@ -287,7 +287,7 @@ Có thể để chính Worker phục vụ cả frontend và API trên một doma
 
 ### 7.3. AutoMigrate chạy khi nào?
 
-**Tự động (mặc định):** ngay lần đầu một admin đăng nhập vào `/__noobie-admin` mà backend chưa từng migrate. Sẽ có thông báo kiểu *"AutoMigrate: đã chuyển N mục từ frontend lên backend"*. Sau khi xong, backend ghi một cờ vào D1 nên **các lần đăng nhập sau không chạy lại**. Nhờ vậy bài viết bạn xóa trong admin sẽ không bị "sống lại".
+**Tự động (mặc định):** ngay lần đầu một admin đăng nhập vào `/noobie-admin` mà backend chưa từng migrate. Sẽ có thông báo kiểu *"AutoMigrate: đã chuyển N mục từ frontend lên backend"*. Sau khi xong, backend ghi một cờ vào D1 nên **các lần đăng nhập sau không chạy lại**. Nhờ vậy bài viết bạn xóa trong admin sẽ không bị "sống lại".
 
 **Thủ công:** vào **Cài đặt** → thẻ **"AutoMigrate: frontend → backend"**:
 
@@ -382,7 +382,7 @@ npx wrangler d1 execute noobiecms-db --remote --file=backup.sql
 | `/api/health` trả lỗi 500 *"no such table: posts"* | Chưa chạy `db:init:remote`, hoặc init nhầm database | Chạy `npm run db:init:remote` |
 | `Error: D1_ERROR` / không tìm thấy database | `database_id` trong `wrangler.jsonc` sai | Dán lại `database_id` từ `wrangler d1 create` hoặc `wrangler d1 list` |
 | Local chạy được nhưng production trống | D1 local ≠ D1 remote | Chạy `db:init:remote` (+ AutoMigrate hoặc `db:seed:remote`) |
-| `/__noobie-admin` hoặc `/p/slug` bị 404 | Nền tảng không đọc `_redirects` (GitHub Pages, Vercel) | Xem mục 6.3, 6.4 |
+| `/noobie-admin` hoặc `/p/slug` bị 404 | Nền tảng không đọc `_redirects` (GitHub Pages, Vercel) | Xem mục 6.3, 6.4 |
 | Admin hiện form "Đăng nhập" thay vì "Tạo Admin đầu tiên" | Đã có người dùng trong D1 | Dùng tài khoản đã tạo, hoặc xóa user trong D1 nếu đang thử nghiệm |
 | AutoMigrate không tự chạy | `autoMigrate: false`, hoặc cờ đã được ghi từ trước | Vào Cài đặt → **Đặt lại cờ**, hoặc bấm **Chạy AutoMigrate** |
 | AutoMigrate báo "bỏ qua" hết | Dữ liệu đã tồn tại trên backend | Bình thường. Muốn cập nhật từ frontend thì dùng **Ghi đè theo frontend** |

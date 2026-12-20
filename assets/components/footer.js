@@ -31,7 +31,7 @@ class SiteFooter extends HTMLElement {
       }
     }
     links.push(`<a href="/contact.html">Liên hệ</a>`);
-    links.push(`<a href="/__noobie-admin/">Quản trị</a>`);
+    links.push(`<a href="/noobie-admin/">Quản trị</a>`);
     if (config.rss !== false) links.push(`<a href="/feed.xml">RSS</a>`);
 
     this.innerHTML = `
