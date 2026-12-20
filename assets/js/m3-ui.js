@@ -355,24 +355,6 @@
       <div class="m3-sheet-body">
         <div class="card card-filled" id="sheet-user-card" style="padding:14px"></div>
 
-        <hr class="m3-divider" style="margin:4px 0">
-
-        <div>
-          <p style="font-weight:600;margin-bottom:6px">Backend API</p>
-          <p class="meta" style="margin-bottom:14px">Website chạy được mà không cần backend (dữ liệu cục bộ). Cấu hình backend nếu muốn bật đồng bộ dữ liệu, auth và quản trị trên server.</p>
-          <div class="m3-field">
-            <span class="m3-field-label">Backend Base URL</span>
-            <input type="url" class="input" id="backend-url-input" placeholder="https://your-worker.workers.dev">
-            <button type="button" class="m3-field-clear" data-clear-target="backend-url-input" aria-label="Xóa">
-              <span class="material-symbols-outlined icon-sm">cancel</span>
-            </button>
-          </div>
-          <div class="m3-row" style="margin-top:12px">
-            <button type="button" class="btn btn-primary" id="save-backend-btn">Lưu &amp; tải lại</button>
-            <button type="button" class="btn btn-tonal" id="test-backend-btn">Kiểm tra</button>
-          </div>
-          <p class="meta" id="backend-status-text" style="margin-top:8px"></p>
-        </div>
 
         <hr class="m3-divider" style="margin:4px 0">
 
