@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang</title>
+  <link rel="icon" href="/assets/image/logo.png">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="Trang">
+  <site-navbar></site-navbar>
+  <main id="main" class="container">
+    <article class="article" id="page-container"></article>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/components/navbar.js"></script>
+  <script src="/assets/components/footer.js"></script>
+  <script src="/assets/js/titleupdater.js"></script>
+  <script>
+    /*
+     * Custom Page — tải trực tiếp từ backend (/api/pages/:slug).
+     * Quản lý & tạo trang mới trong /__noobie-admin.
+     * URL: /page.html?slug=<slug>  (hoặc /p/<slug> nhờ _redirects)
+     */
+    (async () => {
+      const U = window.SiteUtils;
+      const box = document.getElementById("page-container");
+      const mainEl = document.getElementById("main");
+      box.innerHTML = window.m3SpinnerHtml?.("Đang tải trang...") || '<p class="meta">Đang tải trang...</p>';
+
+      const slug =
+        new URLSearchParams(location.search).get("slug") ||
+        (location.pathname.match(/^\/p\/([^/]+)\/?$/) || [])[1] || "";
+
+      const notFound = () => {
+        box.innerHTML = "<h1>Không tìm thấy trang</h1><p class='meta'>Trang bạn tìm không tồn tại hoặc đã bị gỡ.</p>";
+        U.setSeo({ title: "Không tìm thấy trang", noindex: true });
+      };
+
+      if (!slug) return notFound();
+
+      try {
+        const [config, api] = await Promise.all([
+          window.siteConfigReady || Promise.resolve({}),
+          U.whenApi()
+        ]);
+        if (!api) throw new Error("Backend API chưa sẵn sàng.");
+        const page = await api.getPage(slug).catch((err) => {
+          if (err.status === 404) return null;
+          throw err;
+        });
+        if (!page) return notFound();
+
+        const type = page.type === "html" ? "html" : "markdown";
+        const body = String(page.content || "");
+        const layout = ["article", "wide", "blank"].includes(page.layout) ? page.layout : "article";
+        box.className = layout === "article" ? "article" : "page-" + layout;
+        if (layout === "blank") mainEl.classList.add("page-blank-main");
+
+        const rendered = type === "html" ? { html: body, headings: [] } : U.renderMarkdown(body);
+        const showTitle = page.showTitle !== false && layout !== "blank";
+        const icon = /^[a-z0-9_]+$/.test(page.icon || "") ? page.icon : "";
+        box.innerHTML = `
+          ${showTitle ? `<h1>${icon ? `<span class="material-symbols-outlined page-icon" aria-hidden="true">${icon}</span>` : ""}${U.escapeHtml(page.title || page.slug)}</h1>` : ""}
+          ${showTitle && page.updated ? `<div class="meta">Cập nhật ${U.escapeHtml(U.formatDate(page.updated))}</div>` : ""}
+          <div class="article-body"${showTitle ? "" : ' style="margin-top:0"'}>${rendered.html}</div>`;
+
+        const siteName = typeof config.websiteName === "string" ? config.websiteName.trim() : "";
+        U.setSeo({
+          title: siteName ? `${siteName} - ${page.title || page.slug}` : page.title || page.slug,
+          description: page.description || config.description || "",
+          image: page.image,
+          url: `/page.html?slug=${encodeURIComponent(page.slug)}`,
+          noindex: page.noindex === true
+        });
+
+        if (location.hash) {
+          document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+        }
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = U.backendErrorHtml(err);
+      }
+    })();
+  </script>
+</body>
+</html>

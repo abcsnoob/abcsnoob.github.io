@@ -1,0 +1,4 @@
+# Cloudflare Pages / Netlify: URL đẹp cho Custom Page & Admin
+/p/:slug            /page.html?slug=:slug        200
+/__noobie-admin     /__noobie-admin/index.html   200
+/__noobie-admin/    /__noobie-admin/index.html   200

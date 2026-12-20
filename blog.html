@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Danh sách bài viết trên blog.">
+  <title>Blog</title>
+  <link rel="icon" href="/assets/image/logo.png">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="Blog">
+  <site-navbar></site-navbar>
+  <main id="main" class="container">
+    <div class="section-header" style="margin-top:0">
+      <h1>Blog &amp; Ghi chú</h1>
+    </div>
+
+    <div class="toolbar">
+      <label class="sr-only" for="search-input">Tìm kiếm bài viết</label>
+      <input type="search" id="search-input" class="input" placeholder="Tìm trong tiêu đề, nội dung, tag..." autocomplete="off">
+      <div class="tags" id="tag-filters" role="group" aria-label="Lọc theo tag"></div>
+    </div>
+    <p class="meta" id="result-count" aria-live="polite" style="margin-bottom:14px"></p>
+
+    <div class="grid" id="posts-grid"></div>
+    <div class="load-more"><button type="button" class="btn btn-outline" id="load-more" hidden>Xem thêm bài viết</button></div>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/components/navbar.js"></script>
+  <script src="/assets/components/footer.js"></script>
+  <script src="/assets/js/titleupdater.js"></script>
+  <script>
+    (() => {
+      const U = window.SiteUtils;
+      const PAGE_SIZE = 9;
+      const grid = document.getElementById("posts-grid");
+      const input = document.getElementById("search-input");
+      const filterBox = document.getElementById("tag-filters");
+      const countEl = document.getElementById("result-count");
+      const moreBtn = document.getElementById("load-more");
+
+      const params = new URLSearchParams(location.search);
+      let query = params.get("q") || "";
+      let activeTag = params.get("tag") || "";
+      let shown = PAGE_SIZE;
+      let posts = [];
+      input.value = query;
+      grid.innerHTML = U.skeletonCards(3);
+
+      function syncUrl() {
+        const p = new URLSearchParams();
+        if (query) p.set("q", query);
+        if (activeTag) p.set("tag", activeTag);
+        const qs = p.toString();
+        history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : ""));
+      }
+
+      function renderTags() {
+        const tags = [...new Set(posts.flatMap((p) => p.tags || []))];
+        filterBox.innerHTML = ["", ...tags]
+          .map((t) => `<button type="button" class="tag${t === activeTag ? " active" : ""}" style="cursor:pointer" data-tag="${U.escapeHtml(t)}" aria-pressed="${t === activeTag}">${t ? U.escapeHtml(t) : "Tất cả"}</button>`)
+          .join("");
+      }
+
+      function render() {
+        const q = U.fold(query.trim());
+        const filtered = posts.filter((p) => {
+          if (activeTag && !(p.tags || []).includes(activeTag)) return false;
+          return !q || p._index.includes(q);
+        });
+        countEl.textContent = filtered.length ? `${filtered.length} bài viết` : "";
+        if (!filtered.length) {
+          grid.innerHTML = U.stateHtml("empty", "Không tìm thấy bài viết phù hợp.");
+          moreBtn.hidden = true;
+          return;
+        }
+        grid.innerHTML = filtered.slice(0, shown).map(U.postCardHtml).join("");
+        moreBtn.hidden = filtered.length <= shown;
+      }
+
+      filterBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tag]");
+        if (!btn) return;
+        activeTag = btn.dataset.tag;
+        shown = PAGE_SIZE;
+        renderTags();
+        syncUrl();
+        render();
+      });
+      input.addEventListener("input", U.debounce(() => {
+        query = input.value;
+        shown = PAGE_SIZE;
+        syncUrl();
+        render();
+      }));
+      moreBtn.addEventListener("click", () => { shown += PAGE_SIZE; render(); });
+
+      function load() {
+        grid.innerHTML = window.m3SpinnerHtml?.("Đang tải bài viết...") || U.skeletonCards(3);
+        U.loadPosts()
+          .then((list) => {
+            posts = list.map((p) => ({ ...p, _index: U.fold([p.title, p.excerpt, (p.tags || []).join(" "), p.content].join(" ")) }));
+            renderTags();
+            render();
+          })
+          .catch((err) => {
+            grid.innerHTML = U.backendErrorHtml(err);
+          });
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Các dự án cá nhân đã thực hiện.">
+  <title>Dự án</title>
+  <link rel="icon" href="/assets/image/logo.png">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="Dự án">
+  <site-navbar></site-navbar>
+  <main id="main" class="container">
+    <div class="section-header" style="margin-top:0">
+      <h1>Dự án cá nhân</h1>
+    </div>
+    <div class="toolbar">
+      <label class="sr-only" for="project-search">Tìm kiếm dự án</label>
+      <input type="search" id="project-search" class="input" placeholder="Tìm dự án..." autocomplete="off">
+      <div class="tags" id="project-tags" role="group" aria-label="Lọc theo công nghệ"></div>
+    </div>
+    <div class="grid" id="projects-grid"></div>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/components/navbar.js"></script>
+  <script src="/assets/components/footer.js"></script>
+  <script src="/assets/js/titleupdater.js"></script>
+  <script>
+    (() => {
+      const U = window.SiteUtils;
+      const grid = document.getElementById("projects-grid");
+      const input = document.getElementById("project-search");
+      const tagBox = document.getElementById("project-tags");
+      let projects = [];
+      let activeTag = "";
+      grid.innerHTML = window.m3SpinnerHtml?.("Đang tải dự án...") || U.skeletonCards(3);
+
+      function renderTags() {
+        const tags = [...new Set(projects.flatMap((p) => p.tags || []))];
+        tagBox.innerHTML = ["", ...tags]
+          .map((t) => `<button type="button" class="tag${t === activeTag ? " active" : ""}" style="cursor:pointer" data-tag="${U.escapeHtml(t)}" aria-pressed="${t === activeTag}">${t ? U.escapeHtml(t) : "Tất cả"}</button>`)
+          .join("");
+      }
+
+      function render() {
+        const q = U.fold(input.value.trim());
+        const list = projects.filter((p) =>
+          (!activeTag || (p.tags || []).includes(activeTag)) &&
+          (!q || U.fold([p.title, p.description, (p.tags || []).join(" ")].join(" ")).includes(q)));
+        grid.innerHTML = list.length ? list.map(U.projectCardHtml).join("") : U.stateHtml("empty", "Không có dự án phù hợp.");
+      }
+
+      tagBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tag]");
+        if (!btn) return;
+        activeTag = btn.dataset.tag;
+        renderTags();
+        render();
+      });
+      input.addEventListener("input", U.debounce(render));
+
+      U.loadProjects()
+        .then((list) => { projects = list; renderTags(); render(); })
+        .catch((err) => { grid.innerHTML = U.backendErrorHtml(err); });
+    })();
+  </script>
+</body>
+</html>

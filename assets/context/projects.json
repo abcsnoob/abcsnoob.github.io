@@ -1,0 +1,23 @@
+[
+  {
+    "title": "NoobieCMS",
+    "description": "Website cá nhân đa năng kết hợp Blog và Portfolio viết bằng HTML/CSS/JS thuần.",
+    "tags": ["HTML", "CSS", "JavaScript"],
+    "demoUrl": "/",
+    "githubUrl": "https://github.com/abcsnoob"
+  },
+  {
+    "title": "Markdown Note App",
+    "description": "Ứng dụng ghi chú nhanh hỗ trợ xem trước Markdown và lưu trữ cục bộ.",
+    "tags": ["JavaScript", "LocalStorage"],
+    "demoUrl": "#",
+    "githubUrl": "https://github.com/abcsnoob"
+  },
+  {
+    "title": "Mini URL Shortener",
+    "description": "Công cụ rút gọn liên kết gọn nhẹ với giao diện tối giản.",
+    "tags": ["Web", "API"],
+    "demoUrl": "#",
+    "githubUrl": "https://github.com/abcsnoob"
+  }
+]

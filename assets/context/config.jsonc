@@ -1,0 +1,39 @@
+{
+    "websiteName": "Abc's Noob", // Change your name here
+    "tagline": "Blog, Portfolio & Chia sẻ kiến thức",
+    "description": "Góc nhỏ chia sẻ về lập trình, dự án cá nhân và những điều thú vị.",
+    "author": "Abc's Noob",
+    "siteUrl": "https://abcsnoob.github.io", // URL gốc khi deploy (không có dấu / cuối). Dùng cho sitemap, RSS, Open Graph, canonical
+    "ogImage": "", // Ảnh chia sẻ mạng xã hội (1200x630). Để trống sẽ dùng logoUrl
+    "rss": false, // Hiện liên kết RSS ở footer (chạy: node scripts/generate-seo.mjs để tạo feed.xml)
+    "email": "abcsspprt@gmail.com",
+    "twitterUsername": "Noobienet", // Your X username without '@'
+    "githubUsername": "abcsnoob", // Your GitHub username
+    "logoUrl": "/assets/image/logo.png", // Keep as-is for the bundled logo; only update if loading from another server.
+    "theme": {
+        "accent": "#cd7a7b" // Chỉ cần nhập 1 màu accent, Material Design 3 sẽ tự tính toàn bộ bảng màu sáng/tối
+    },
+    // Backend là bắt buộc (Cloudflare Workers trong thư mục /worker hoặc serverless/hosting hỗ trợ cùng API).
+    // Frontend không chạy được mà không có backend.
+    "backend": {
+        "baseUrl": "https://noobiecms-backend.abcsnoob.workers.dev",
+        "endpoints": {
+            "health": "/api/health",
+            "config": "/api/config",
+            "posts": "/api/posts",
+            "projects": "/api/projects",
+            "pages": "/api/pages",
+            "contact": "/api/contact",
+            "auth": "/api/auth"
+        }
+    },
+    // AutoMigrate: lần đầu admin đăng nhập, tự chuyển dữ liệu frontend (assets/context) lên backend (D1). Đặt false để tắt.
+    "autoMigrate": true,
+    "navLinks": [
+        { "href": "/", "label": "Trang chủ" },
+        { "href": "/blog.html", "label": "Blog" },
+        { "href": "/projects.html", "label": "Dự án" },
+        { "href": "/about.html", "label": "Giới thiệu" },
+        { "href": "/contact.html", "label": "Liên hệ" }
+    ]
+}

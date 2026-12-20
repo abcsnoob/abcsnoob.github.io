@@ -1,0 +1,13 @@
+[
+  {
+    "slug": "uses",
+    "title": "Mình dùng gì",
+    "description": "Danh sách công cụ, phần mềm và thiết bị mình đang sử dụng.",
+    "icon": "devices",
+    "type": "markdown",
+    "file": "/assets/context/pages/uses.md",
+    "nav": true,
+    "navOrder": 4,
+    "updated": "2026-12-20"
+  }
+]

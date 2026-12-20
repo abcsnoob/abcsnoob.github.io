@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài viết</title>
+  <link rel="icon" href="/assets/image/logo.png">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="Bài viết">
+  <site-navbar></site-navbar>
+  <main id="main" class="container">
+    <p style="margin-bottom:20px"><a href="/blog.html" class="icon-link"><span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_back</span>Quay lại Blog</a></p>
+    <article class="article" id="article-container"></article>
+  </main>
+
+  <site-footer></site-footer>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/components/navbar.js"></script>
+  <script src="/assets/components/footer.js"></script>
+  <script src="/assets/js/titleupdater.js"></script>
+  <script>
+    (async () => {
+      const U = window.SiteUtils;
+      const box = document.getElementById("article-container");
+      const slug = new URLSearchParams(location.search).get("slug");
+      box.innerHTML = window.m3SpinnerHtml?.("Đang tải bài viết...") || '<p class="meta">Đang tải bài viết...</p>';
+
+      const REACTIONS = [
+        { key: "like", icon: "thumb_up", label: "Thích" },
+        { key: "love", icon: "favorite", label: "Yêu thích" },
+        { key: "fire", icon: "local_fire_department", label: "Cháy" },
+        { key: "idea", icon: "lightbulb", label: "Hữu ích" },
+        { key: "clap", icon: "celebration", label: "Tuyệt vời" }
+      ];
+
+      try {
+        const [posts, config, api] = await Promise.all([
+          U.loadPosts(),
+          window.siteConfigReady || Promise.resolve({}),
+          U.whenApi()
+        ]);
+        const post = posts.find((p) => p.slug === slug);
+        if (!post) {
+          box.innerHTML = "<h1>Không tìm thấy bài viết</h1><p class='meta'>Bài viết bạn tìm không tồn tại hoặc đã bị xóa.</p>";
+          U.setSeo({ title: "Không tìm thấy bài viết", noindex: true });
+          return;
+        }
+
+        const siteName = typeof config?.websiteName === "string" ? config.websiteName.trim() : "";
+        const fullTitle = siteName ? `${siteName} - ${post.title}` : post.title;
+        const { html, headings } = U.renderMarkdown(post.content || "");
+        const cover = U.safeUrl(post.cover || "");
+        const read = post.readTime || U.readingTime(post.content);
+        const postUrl = U.absUrl(`/post.html?slug=${encodeURIComponent(post.slug)}`);
+
+        const byDate = [...posts].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const at = byDate.findIndex((p) => p.slug === post.slug);
+        const newer = byDate[at - 1];
+        const older = byDate[at + 1];
+        const related = posts
+          .filter((p) => p.slug !== post.slug)
+          .map((p) => ({ p, n: (p.tags || []).filter((t) => (post.tags || []).includes(t)).length }))
+          .filter((x) => x.n > 0)
+          .sort((a, b) => b.n - a.n)
+          .slice(0, 3)
+          .map((x) => x.p);
+
+        const toc = headings.filter((h) => h.level <= 3);
+        const tocHtml = toc.length >= 3
+          ? `<details class="toc" open><summary>Mục lục</summary><ol>${toc.map((h) => `<li class="lv${h.level}"><a href="#${h.id}">${U.escapeHtml(h.text)}</a></li>`).join("")}</ol></details>`
+          : "";
+
+        const navCard = (p, label, icon) => p
+          ? `<a class="post-nav-item" href="/post.html?slug=${encodeURIComponent(p.slug)}"><span class="meta"><span class="material-symbols-outlined icon-sm" aria-hidden="true">${icon}</span> ${label}</span><strong>${U.escapeHtml(p.title)}</strong></a>`
+          : "<span></span>";
+
+        const meta = [U.formatDate(post.date), post.updated ? `Cập nhật ${U.formatDate(post.updated)}` : "", read, post.author || ""]
+          .filter(Boolean).map(U.escapeHtml).join(" · ");
+
+        box.innerHTML = `
+          <h1>${U.escapeHtml(post.title)}</h1>
+          <div class="meta">${meta}</div>
+          <div class="tags" style="margin-top:10px">${(post.tags || []).map((t) => `<a class="tag" href="/blog.html?tag=${encodeURIComponent(t)}">${U.escapeHtml(t)}</a>`).join("")}</div>
+          ${cover ? `<img class="post-cover" src="${U.escapeHtml(cover)}" alt="${U.escapeHtml(post.title || 'Ảnh bìa bài viết')}">` : ""}
+          ${tocHtml}
+          <div class="article-body">${html}</div>
+
+          <section class="m3-reactions-section" id="reactions-box" aria-label="Cảm xúc bài viết">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <strong>Bài viết này thế nào?</strong>
+              <span class="meta" id="reactions-total"></span>
+            </div>
+            <div class="m3-reactions-row" id="reactions-row"></div>
+          </section>
+
+          <div class="share-bar">
+            <span class="meta">Chia sẻ:</span>
+            <button type="button" class="btn btn-outline" data-share="copy"><span class="material-symbols-outlined icon-sm" aria-hidden="true">link</span>Sao chép liên kết</button>
+            ${navigator.share ? '<button type="button" class="btn btn-outline" data-share="native"><span class="material-symbols-outlined icon-sm" aria-hidden="true">share</span>Chia sẻ</button>' : ""}
+            <a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/post?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.title)}">X</a>
+          </div>
+
+          <section class="m3-comments-section" id="comments-section">
+            <h2><span class="material-symbols-outlined">chat_bubble</span>Bình luận <span class="m3-badge" id="comments-count">0</span></h2>
+            <div id="comment-composer"></div>
+            <div class="m3-comment-list" id="comment-list"></div>
+          </section>
+
+          <nav class="post-nav" aria-label="Bài viết khác">${navCard(newer, "Bài mới hơn", "arrow_back")}${navCard(older, "Bài cũ hơn", "arrow_forward")}</nav>
+          ${related.length ? `<section class="related"><h2>Bài viết liên quan</h2><div class="grid">${related.map(U.postCardHtml).join("")}</div></section>` : ""}
+        `;
+
+        box.querySelector('[data-share="copy"]')?.addEventListener("click", async () => {
+          const ok = await U.copyText(postUrl);
+          window.showSnackbar?.(ok ? "Đã sao chép liên kết" : "Không sao chép được");
+        });
+        box.querySelector('[data-share="native"]')?.addEventListener("click", () => {
+          navigator.share({ title: post.title, text: post.excerpt || "", url: postUrl }).catch(() => {});
+        });
+
+        /* ---------- Reactions ---------- */
+        const reactionsRow = box.querySelector("#reactions-row");
+        const reactionsTotal = box.querySelector("#reactions-total");
+
+        function renderReactions(summary) {
+          const counts = summary?.counts || {};
+          const mine = new Set(summary?.mine || []);
+          reactionsTotal.textContent = summary?.total ? `${summary.total} lượt tương tác` : "Hãy là người đầu tiên thả cảm xúc";
+          reactionsRow.innerHTML = REACTIONS.map((r) => `
+            <button type="button" class="m3-reaction-btn${mine.has(r.key) ? " active" : ""}" data-reaction="${r.key}" title="${r.label}" aria-pressed="${mine.has(r.key)}">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">${r.icon}</span>
+              <span>${r.label}</span>
+              <span class="meta" style="color:inherit;opacity:0.85">${Number(counts[r.key] || 0)}</span>
+            </button>`).join("");
+        }
+
+        async function loadReactions() {
+          if (!api) return;
+          try {
+            renderReactions(await api.getReactions(post.slug));
+          } catch {
+            reactionsTotal.textContent = "Không tải được cảm xúc.";
+          }
+        }
+
+        reactionsRow.addEventListener("click", async (e) => {
+          const btn = e.target.closest("[data-reaction]");
+          if (!btn || !api) return;
+          if (!api.getCurrentUser()) {
+            window.showSnackbar?.("Vui lòng đăng nhập để thả cảm xúc", {
+              actionLabel: "Đăng nhập",
+              onAction: () => window.openAuthDialog?.("login")
+            });
+            return;
+          }
+          btn.disabled = true;
+          try {
+            renderReactions(await api.toggleReaction(post.slug, btn.dataset.reaction));
+          } catch (err) {
+            window.showSnackbar?.(err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        /* ---------- Comments ---------- */
+        const composerEl = box.querySelector("#comment-composer");
+        const listEl = box.querySelector("#comment-list");
+        const countEl = box.querySelector("#comments-count");
+
+        function renderComposer() {
+          const user = api?.getCurrentUser?.();
+          if (!user) {
+            composerEl.innerHTML = `
+              <div class="card card-filled" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                <span class="meta">Đăng nhập để tham gia thảo luận và bình luận bài viết.</span>
+                <div class="m3-row">
+                  <button type="button" class="btn btn-primary" data-open-auth="login"><span class="material-symbols-outlined icon-sm">login</span>Đăng nhập</button>
+                  <button type="button" class="btn btn-outline" data-open-auth="register">Đăng ký</button>
+                </div>
+              </div>`;
+            return;
+          }
+          composerEl.innerHTML = `
+            <form id="comment-form" class="card card-filled form" style="gap:12px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="m3-avatar m3-avatar--sm">${U.escapeHtml((user.displayName || user.username || "?").charAt(0).toUpperCase())}</span>
+                <span style="font-weight:600;font-size:0.9rem">${U.escapeHtml(user.displayName)}</span>
+              </div>
+              <textarea class="textarea" name="content" rows="3" maxlength="2000" required placeholder="Chia sẻ suy nghĩ của bạn..."></textarea>
+              <div style="display:flex;justify-content:flex-end">
+                <button type="submit" class="btn btn-primary"><span class="material-symbols-outlined icon-sm">send</span>Gửi bình luận</button>
+              </div>
+            </form>`;
+          composerEl.querySelector("#comment-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const ta = e.target.querySelector("textarea");
+            const btn = e.target.querySelector('button[type="submit"]');
+            const content = ta.value.trim();
+            if (content.length < 2) return window.showSnackbar?.("Bình luận quá ngắn.");
+            btn.disabled = true;
+            try {
+              await api.addComment(post.slug, content);
+              ta.value = "";
+              window.showSnackbar?.("Đã đăng bình luận");
+              await loadComments();
+            } catch (err) {
+              window.showSnackbar?.(err.message);
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        }
+
+        async function loadComments() {
+          if (!api) return;
+          try {
+            const comments = await api.getComments(post.slug);
+            const me = api.getCurrentUser();
+            countEl.textContent = String(comments.length);
+            if (!comments.length) {
+              listEl.innerHTML = `<p class="meta">Chưa có bình luận nào. Hãy mở lời trước nhé!</p>`;
+              return;
+            }
+            listEl.innerHTML = comments.map((c) => {
+              const canDelete = me && (me.id === c.userId || me.role === "admin");
+              const initial = (c.author?.displayName || c.author?.username || "?").charAt(0).toUpperCase();
+              return `
+                <article class="m3-comment-card">
+                  <div class="m3-comment-head">
+                    <span class="m3-avatar m3-avatar--sm">${U.escapeHtml(initial)}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-weight:600;font-size:0.9rem">
+                        ${U.escapeHtml(c.author?.displayName || c.author?.username)}
+                        ${c.author?.role === "admin" ? '<span class="m3-badge" style="margin-left:4px">Admin</span>' : ""}
+                      </div>
+                      <div class="meta">${U.escapeHtml(U.formatDate(c.createdAt))}</div>
+                    </div>
+                    ${canDelete ? `<button type="button" class="icon-btn" data-delete-comment="${c.id}" aria-label="Xóa bình luận" title="Xóa"><span class="material-symbols-outlined icon-sm">delete</span></button>` : ""}
+                  </div>
+                  <div class="m3-comment-body">${U.escapeHtml(c.content)}</div>
+                </article>`;
+            }).join("");
+          } catch {
+            listEl.innerHTML = `<p class="meta">Không tải được bình luận.</p>`;
+          }
+        }
+
+        listEl.addEventListener("click", async (e) => {
+          const delBtn = e.target.closest("[data-delete-comment]");
+          if (!delBtn || !api) return;
+          if (!confirm("Xóa bình luận này?")) return;
+          try {
+            await api.deleteComment(delBtn.dataset.deleteComment);
+            window.showSnackbar?.("Đã xóa bình luận");
+            await loadComments();
+          } catch (err) {
+            window.showSnackbar?.(err.message);
+          }
+        });
+
+        const onAuthChanged = () => {
+          if (!box.isConnected) return document.removeEventListener("site-auth-changed", onAuthChanged);
+          renderComposer();
+          loadReactions();
+          loadComments();
+        };
+        document.addEventListener("site-auth-changed", onAuthChanged);
+
+        renderComposer();
+        await Promise.all([loadReactions(), loadComments()]);
+
+        U.setSeo({
+          title: fullTitle,
+          description: post.excerpt || "",
+          image: post.cover,
+          url: `/post.html?slug=${encodeURIComponent(post.slug)}`,
+          type: "article",
+          published: post.date,
+          modified: post.updated,
+          tags: post.tags
+        });
+
+        if (location.hash) {
+          document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+        }
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = U.backendErrorHtml(err);
+      }
+    })();
+  </script>
+</body>
+</html>

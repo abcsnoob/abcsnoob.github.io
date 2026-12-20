@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.com/</loc></url>
+  <url><loc>https://example.com/blog.html</loc></url>
+  <url><loc>https://example.com/projects.html</loc></url>
+  <url><loc>https://example.com/about.html</loc></url>
+  <url><loc>https://example.com/contact.html</loc></url>
+  <url><loc>https://example.com/page.html?slug=uses</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://example.com/page.html?slug=links</loc></url>
+  <url><loc>https://example.com/page.html?slug=privacy</loc></url>
+  <url><loc>https://example.com/post.html?slug=bat-dau-voi-website-ca-nhan</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://example.com/post.html?slug=toi-uu-hieu-nang-web-tinh</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://example.com/post.html?slug=ghi-chu-hoc-javascript</loc><lastmod>2026-12-15</lastmod></url>
+</urlset>

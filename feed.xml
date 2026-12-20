@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Abc&#39;s Noob</title>
+  <link>https://example.com/</link>
+  <description>Góc nhỏ chia sẻ về lập trình, dự án cá nhân và những điều thú vị.</description>
+  <language>vi</language>
+  <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Bắt đầu xây dựng website cá nhân đa năng</title>
+    <link>https://example.com/post.html?slug=bat-dau-voi-website-ca-nhan</link>
+    <guid isPermaLink="true">https://example.com/post.html?slug=bat-dau-voi-website-ca-nhan</guid>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Cách tổ chức một website tĩnh gọn nhẹ kết hợp giữa blog cá nhân và trang giới thiệu dự án.</description>
+    <category>Web</category>
+    <category>Hướng dẫn</category>
+  </item>
+  <item>
+    <title>Mẹo tối ưu hiệu năng cho website tĩnh</title>
+    <link>https://example.com/post.html?slug=toi-uu-hieu-nang-web-tinh</link>
+    <guid isPermaLink="true">https://example.com/post.html?slug=toi-uu-hieu-nang-web-tinh</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Những kỹ thuật đơn giản giúp trang web tải nhanh hơn và thân thiện với SEO.</description>
+    <category>Hiệu năng</category>
+    <category>Frontend</category>
+  </item>
+  <item>
+    <title>Ghi chú nhanh về JavaScript hiện đại</title>
+    <link>https://example.com/post.html?slug=ghi-chu-hoc-javascript</link>
+    <guid isPermaLink="true">https://example.com/post.html?slug=ghi-chu-hoc-javascript</guid>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Tổng hợp các cú pháp ES6+ hay dùng nhất khi làm việc với DOM và Fetch API.</description>
+    <category>JavaScript</category>
+    <category>Ghi chú</category>
+  </item>
+</channel>
+</rss>
