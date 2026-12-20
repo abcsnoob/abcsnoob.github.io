@@ -37,7 +37,7 @@ class SiteFooter extends HTMLElement {
     this.innerHTML = `
       <footer class="footer">
         <div class="container footer-inner">
-          <div>© ${year} ${siteName ? `<span>${esc(siteName)}</span>. ` : ""}Built with HTML, CSS &amp; JS.</div>
+          <div>© ${year} ${siteName ? `<span>${esc(siteName)}</span>. ` : ""}Built with HTML, CSS &amp; JS. It's Open-source. Get one: <a href="https://github.com/abcsnoob/noobiecms">GitHub</a></div>
           <div class="footer-links">${links.join("")}</div>
         </div>
       </footer>
