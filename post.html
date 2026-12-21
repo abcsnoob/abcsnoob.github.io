@@ -49,7 +49,12 @@
 
         const siteName = typeof config?.websiteName === "string" ? config.websiteName.trim() : "";
         const fullTitle = siteName ? `${siteName} - ${post.title}` : post.title;
-        const { html, headings } = U.renderMarkdown(post.content || "");
+        // contentType "html" (chỉ admin soạn) -> giữ nguyên thẻ HTML; mặc định render Markdown an toàn
+        const rendered = post.contentType === "html"
+          ? { html: String(post.content || ""), headings: [] }
+          : U.renderMarkdown(post.content || "");
+        const html = rendered.html;
+        const { headings } = rendered;
         const cover = U.safeUrl(post.cover || "");
         const read = post.readTime || U.readingTime(post.content);
         const postUrl = U.absUrl(`/post.html?slug=${encodeURIComponent(post.slug)}`);

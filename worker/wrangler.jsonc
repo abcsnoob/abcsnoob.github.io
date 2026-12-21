@@ -1,0 +1,24 @@
+{
+        "$schema": "node_modules/wrangler/config-schema.json",
+        "name": "noobiecms-backend",
+        "main": "src/index.js",
+        "compatibility_date": "2026-12-20",
+        "observability": {
+                "enabled": true,
+                "traces": {
+                        "enabled": true
+                }
+        },
+        "d1_databases": [
+                {
+                        "binding": "DB",
+                        "database_name": "noobiecms-db",
+                        // Chạy `npx wrangler d1 create noobiecms-db` rồi dán database_id thật của bạn vào đây
+                        "database_id": "YOUR_D1_DATABASE_ID"
+                }
+        ],
+        "vars": {
+                "ALLOWED_ORIGINS": "https://example.com,http://localhost:3000,http://127.0.0.1:3000", // Danh sách origin cho phép, phân tách bằng dấu phẩy
+                "SESSION_TTL_DAYS": "14"
+        }
+}

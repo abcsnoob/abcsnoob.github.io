@@ -22,7 +22,7 @@ class SiteNavbar extends HTMLElement {
   }
 
   render(config) {
-    const siteName = (config.websiteName || this.getAttribute("site-name") || "Abc's Noob").trim();
+    const siteName = (config.websiteName || this.getAttribute("site-name") || "John Doe").trim();
     const initial = siteName ? siteName.charAt(0).toUpperCase() : "A";
     const logoUrl = typeof config.logoUrl === "string" ? config.logoUrl.trim() : "";
     const esc = window.SiteUtils?.escapeHtml || ((v) => String(v ?? ""));

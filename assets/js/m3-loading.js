@@ -111,14 +111,15 @@
       }
 
       setProgress(progress) {
-        const p = Math.max(0, Math.min(1, progress));
+        const raw = Number(progress);
+        const p = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
         if (!this._path || this._running) return;
         const shapePos = p * 2;
-        const idx = Math.floor(shapePos) % SHAPES.length;
+        const idx = Number.isFinite(shapePos) ? Math.floor(shapePos) % SHAPES.length : 0;
         const next = (idx + 1) % SHAPES.length;
         const localT = shapePos - Math.floor(shapePos);
-        const from = SHAPES[idx];
-        const to = SHAPES[next];
+        const from = SHAPES[idx] || SHAPES[0];
+        const to = SHAPES[next] || SHAPES[0];
 
         for (let i = 0; i < SAMPLES; i++) {
           interpolated[i] = from[i] + (to[i] - from[i]) * localT;
@@ -135,13 +136,13 @@
           if (!this._running) return;
           const elapsed = now - this._startTime;
           const cyclePos = elapsed / MORPH_DURATION;
-          const idx = Math.floor(cyclePos) % SHAPES.length;
+          const idx = Number.isFinite(cyclePos) ? Math.floor(cyclePos) % SHAPES.length : 0;
           const next = (idx + 1) % SHAPES.length;
           const localT = cyclePos - Math.floor(cyclePos);
-          const eased = easeOutSpring(localT);
+          const eased = easeOutSpring(Number.isFinite(localT) ? localT : 0);
 
-          const from = SHAPES[idx];
-          const to = SHAPES[next];
+          const from = SHAPES[idx] || SHAPES[0];
+          const to = SHAPES[next] || SHAPES[0];
           for (let i = 0; i < SAMPLES; i++) {
             interpolated[i] = from[i] + (to[i] - from[i]) * eased;
           }

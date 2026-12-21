@@ -232,11 +232,11 @@
         <form class="m3-tab-panel form" data-tab-panel="register" id="auth-register-form">
           <div class="m3-field">
             <span class="m3-field-label">Tên hiển thị</span>
-            <input type="text" class="input" name="displayName" maxlength="60" placeholder="Abc's Noob">
+            <input type="text" class="input" name="displayName" maxlength="60" placeholder="John Doe">
           </div>
           <div class="m3-field">
             <span class="m3-field-label">Username</span>
-            <input type="text" class="input" name="username" required minlength="3" maxlength="32" autocomplete="username" placeholder="vd: abcsnoob">
+            <input type="text" class="input" name="username" required minlength="3" maxlength="32" autocomplete="username" placeholder="vd: johndoe">
           </div>
           <div class="m3-field">
             <span class="m3-field-label">Email</span>
@@ -354,7 +354,6 @@
       </div>
       <div class="m3-sheet-body">
         <div class="card card-filled" id="sheet-user-card" style="padding:14px"></div>
-
 
         <hr class="m3-divider" style="margin:4px 0">
 

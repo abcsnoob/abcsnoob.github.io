@@ -432,23 +432,6 @@
     return (Array.isArray(data) ? data : []).filter((p) => p && p.title && !p.draft);
   }
 
-  async function loadPagesFromLocal() {
-    const list = await fetchLocalJson("/assets/context/pages.json");
-    const pages = (Array.isArray(list) ? list : []).filter((p) => p && p.slug && !p.draft);
-    // Đổ nội dung markdown từ file kèm theo (nếu backend không cung cấp content)
-    const enriched = await Promise.all(pages.map(async (p) => {
-      if (p.content) return p;
-      if (p.file) {
-        try {
-          const mdRes = await fetch(p.file, { cache: "no-store" });
-          if (mdRes.ok) p.content = await mdRes.text();
-        } catch { /* keep p as-is */ }
-      }
-      return p;
-    }));
-    return enriched;
-  }
-
   /** Đợi api.js (được nạp động) rồi mới lấy dữ liệu, để chế độ Backend hoạt động cả ở lần tải đầu tiên. */
   function whenApi() {
     if (root.SiteAPI) return Promise.resolve(root.SiteAPI);
@@ -468,7 +451,6 @@
     if (!apiObj) throw new Error("Backend API chưa sẵn sàng.");
     if (kind === "posts") return apiObj.getPosts();
     if (kind === "projects") return apiObj.getProjects();
-    if (kind === "pages") return apiObj.getPages();
     throw new Error(`Không rõ loại dữ liệu: ${kind}`);
   }
 
@@ -480,12 +462,6 @@
       const list = await loadFromBackend("projects");
       return (Array.isArray(list) ? list : []).filter((p) => p && p.title && !p.draft);
     } catch { return loadProjectsFromLocal(); }
-  };
-  const loadPages = async () => {
-    try {
-      const list = await loadFromBackend("pages");
-      return (Array.isArray(list) ? list : []).filter((p) => p && p.slug && !p.draft);
-    } catch { return loadPagesFromLocal(); }
   };
   const fold = (v) =>
     String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -519,7 +495,7 @@
   const api = {
     escapeHtml, safeUrl, isExternal, slugify, formatDate, readingTime, debounce, copyText,
     renderMarkdown, setSeo, resetSeo, absUrl, visiblePosts, postCardHtml, projectCardHtml,
-    stateHtml, backendErrorHtml, skeletonCards, whenApi, loadPosts, loadProjects, loadPages, fold
+    stateHtml, backendErrorHtml, skeletonCards, whenApi, loadPosts, loadProjects, fold
   };
   root.SiteUtils = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

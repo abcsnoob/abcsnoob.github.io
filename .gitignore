@@ -1,2 +1,38 @@
-/worker/
+# Dependencies
 node_modules/
+worker/node_modules/
+
+# Environment & secrets
+.env
+.env.*
+*.local
+wrangler.local.jsonc
+
+# Cloudflare
+.wrangler/
+.dev.vars
+
+# Build output & caches
+dist/
+build/
+.cache/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local data dumps (backup database, don't commit)
+*.sql.bak
+d1-export/

@@ -1,10 +1,26 @@
 {
   "name": "noobiecms",
   "version": "1.1.0",
-  "private": true,
   "description": "Website cá nhân đa năng (Blog + Portfolio + Custom Page) bằng HTML/CSS/JS thuần",
   "license": "MIT",
+  "author": "John Doe",
   "type": "module",
+  "keywords": [
+    "blog",
+    "portfolio",
+    "cms",
+    "material-design-3",
+    "vanilla-javascript",
+    "cloudflare-workers",
+    "cloudflare-d1"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johndoe/noobiecms.git"
+  },
+  "bugs": {
+    "url": "https://github.com/johndoe/noobiecms/issues"
+  },
   "scripts": {
     "dev": "npx serve .",
     "seo": "node scripts/generate-seo.mjs"
