@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -115,6 +116,9 @@
           <nav class="post-nav" aria-label="Bài viết khác">${navCard(newer, "Bài mới hơn", "arrow_back")}${navCard(older, "Bài cũ hơn", "arrow_forward")}</nav>
           ${related.length ? `<section class="related"><h2>Bài viết liên quan</h2><div class="grid">${related.map(U.postCardHtml).join("")}</div></section>` : ""}
         `;
+
+        // innerHTML không tự chạy <script> trong nội dung — tạo lại để thực thi (chỉ nội dung admin soạn)
+        if (post.contentType === "html") U.execContentScripts(box.querySelector(".article-body"));
 
         box.querySelector('[data-share="copy"]')?.addEventListener("click", async () => {
           const ok = await U.copyText(postUrl);

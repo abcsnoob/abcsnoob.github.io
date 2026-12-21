@@ -255,6 +255,37 @@
     return { html: out.join("\n"), headings };
   }
 
+  /* ---------- Thực thi <script> trong nội dung HTML ---------- */
+  /**
+   * Trình duyệt KHÔNG BAO GIỜ chạy thẻ <script> được chèn bằng innerHTML
+   * (quy tắc của chuẩn HTML: script do parser chèn qua innerHTML bị đánh dấu
+   * "already started"). Hàm này tạo lại từng thẻ script để trình duyệt thực thi.
+   * - Giữ nguyên mọi thuộc tính (kể cả type="module").
+   * - Script có src: nạp lần lượt theo thứ tự xuất hiện (await onload).
+   * - Script inline: chèn lại textContent (classic chạy đồng bộ, module chạy defer).
+   * CHỈ dùng cho nội dung do admin soạn (contentType "html") — về bản chất đây là
+   * việc cho phép chạy JS tùy ý từ nội dung bài viết.
+   */
+  async function execContentScripts(container) {
+    if (!container || !root.document) return;
+    const scripts = Array.from(container.querySelectorAll("script"));
+    for (const old of scripts) {
+      const fresh = document.createElement("script");
+      for (const attr of old.attributes) fresh.setAttribute(attr.name, attr.value);
+      if (old.src) {
+        const loaded = new Promise((resolve, reject) => {
+          fresh.onload = resolve;
+          fresh.onerror = () => reject(new Error("Không tải được script: " + fresh.src));
+        });
+        old.replaceWith(fresh);
+        try { await loaded; } catch (err) { console.error(err); }
+      } else {
+        fresh.textContent = old.textContent;
+        old.replaceWith(fresh);
+      }
+    }
+  }
+
   /* ---------- SEO ---------- */
   function getConfig() { return root.SITE_CONFIG || {}; }
 
@@ -494,7 +525,7 @@
 
   const api = {
     escapeHtml, safeUrl, isExternal, slugify, formatDate, readingTime, debounce, copyText,
-    renderMarkdown, setSeo, resetSeo, absUrl, visiblePosts, postCardHtml, projectCardHtml,
+    renderMarkdown, execContentScripts, setSeo, resetSeo, absUrl, visiblePosts, postCardHtml, projectCardHtml,
     stateHtml, backendErrorHtml, skeletonCards, whenApi, loadPosts, loadProjects, fold
   };
   root.SiteUtils = api;

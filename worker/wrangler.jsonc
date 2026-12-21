@@ -14,11 +14,11 @@
                         "binding": "DB",
                         "database_name": "noobiecms-db",
                         // Chạy `npx wrangler d1 create noobiecms-db` rồi dán database_id thật của bạn vào đây
-                        "database_id": "YOUR_D1_DATABASE_ID"
+                        "database_id": "c6482ebd-002f-49b7-adf9-1551c9ca7339"
                 }
         ],
         "vars": {
-                "ALLOWED_ORIGINS": "https://example.com,http://localhost:3000,http://127.0.0.1:3000", // Danh sách origin cho phép, phân tách bằng dấu phẩy
+                "ALLOWED_ORIGINS": "https://abcsnoob.github.io", // Danh sách origin cho phép, phân tách bằng dấu phẩy
                 "SESSION_TTL_DAYS": "14"
         }
 }
